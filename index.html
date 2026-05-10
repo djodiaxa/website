@@ -1,151 +1,229 @@
 <!DOCTYPE html>
-<html>
-<meta charset='UTF-8' />
-<meta content='width=device-width, initial-scale=1, user-scalable=1, minimum-scale=1, maximum-scale=5'
-  name='viewport' />
-<meta content='IE=edge' http-equiv='X-UA-Compatible' />
-
-<link rel="icon" type="image/svg+xml" href="https://feeldreams.github.io/main-icon.png"> 
-<link rel="apple-touch-icon" href="https://feeldreams.github.io/main-icon.png">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.all.min.js"></script>
-<script src="https://unpkg.com/typeit@8.7.0/dist/index.umd.js"></script>
-<link rel="stylesheet" href="https://htmlku.com/harimu/play/style.css">
-
+<html lang="id">
 <head>
-  <title>HTML buat Kamu - Nobitod</title>
-  <meta name="description" content="Buka bentar yaa.. HTML Nobitod Repl Co">
-  <style>
-    /* Wallpaper/GIF pakai background CSS */
-    #bodyblur {
-      background: url("https://wsrv.nl/?url=ssl:i.imgur.com/hDyGfYq.gif") center/cover no-repeat fixed;
-      width: 100%;
-      height: 100vh;
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: -1;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quotes of Life - Personal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
 </head>
-
 <body>
 
-  <!-- Ganti Audio di sini -->
-  <audio src="https://feeldreams.github.io/audio/janjisuci.mp3" id="linkmp3" class="sembunyi"></audio>
+  <!-- Dynamic Animated Background -->
+  <div class="bg-wrap" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="noise"></div>
+  </div>
 
-  <!-- Wallpaper -->
-  <div id="bodyblur"></div>
+  <!-- Navigation -->
+  <nav class="nav glass">
+    <div class="nav-brand">
+      <span class="logo-dot"></span>
+      <span class="brand-text">Quotes<span class="accent">.</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">Profile</a></li>
+      <li><a href="#quotes">Quotes</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+    </ul>
+    <button id="editBtn" class="btn-edit glass-hover" aria-label="Edit Content">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+      <span>Edit</span>
+    </button>
+  </nav>
 
-  <div id='Content'>
+  <!-- HERO / HOME -->
+  <section id="home" class="hero">
+    <div class="hero-inner">
+      <div class="hero-text glass card-lg">
+        <span class="eyebrow">Personal · Inspirations</span>
+        <h1 class="display">
+          Kata-kata adalah <span class="gradient-text">cermin jiwa</span>.
+        </h1>
+        <p class="lede" id="heroTagline">
+          Koleksi quotes pilihan yang menemani hari-harimu. Bersih, tenang, dan menyentuh.
+        </p>
+        <div class="hero-actions">
+          <a href="#quotes" class="btn btn-primary">Lihat Quotes</a>
+          <a href="#about" class="btn btn-ghost glass-hover">Tentang Saya</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong id="statQuotes">0</strong><span>Quotes</span></div>
+          <div><strong id="statImages">0</strong><span>Gambar</span></div>
+          <div><strong>∞</strong><span>Inspirasi</span></div>
+        </div>
+      </div>
 
-    <div id="ftAwal">
-      <!-- Stiker Pembuka -->
-      <img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/tUuoW8eSNv7D3DaDoO1S/2-4.thumb128.png" id="ftoAwal" />
+      <div class="hero-visual">
+        <div class="profile-card glass card-lg">
+          <div class="avatar-ring">
+            <img id="heroAvatar" src="" alt="Profile" />
+          </div>
+          <h3 id="heroName">Nama Kamu</h3>
+          <p id="heroRole">Quote Collector · Dreamer</p>
+          <div class="socials">
+            <a href="#" title="Instagram" class="glass-hover">IG</a>
+            <a href="#" title="Twitter" class="glass-hover">X</a>
+            <a href="#" title="Email" class="glass-hover">@</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <span></span>
+    </div>
+  </section>
+
+  <!-- ABOUT / PROFILE -->
+  <section id="about" class="section">
+    <div class="section-head">
+      <span class="eyebrow">Profile</span>
+      <h2>Sedikit tentang saya.</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-photo glass card-lg">
+        <img id="aboutPhoto" src="" alt="Profile Photo" />
+      </div>
+      <div class="about-text glass card-lg">
+        <h3 id="aboutName">Nama Kamu</h3>
+        <p id="aboutBio">Ceritakan sedikit tentang dirimu di sini. Mungkin tentang kenapa kamu suka mengumpulkan quotes, atau filosofi hidup yang kamu pegang.</p>
+        <ul class="about-list">
+          <li><span>Lokasi</span><b id="aboutLocation">Indonesia</b></li>
+          <li><span>Hobi</span><b id="aboutHobby">Membaca, Menulis</b></li>
+          <li><span>Motto</span><b id="aboutMotto">Tetap bertumbuh.</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTES -->
+  <section id="quotes" class="section">
+    <div class="section-head">
+      <span class="eyebrow">Quotes</span>
+      <h2>Kata yang menetap di hati.</h2>
+      <p class="muted">Klik tombol Edit di kanan atas untuk menambah atau mengubah quote.</p>
     </div>
 
-    <div id="loveIn">
-      <!-- Tombol LOVE -->
-      <a href="https://www.feeldream.id/2023/01/script-feeldream.html?m=1#harimu" target="_blank" class='lovein'><svg
-          class='line' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>
-          <g transform='translate(2.550170, 3.550158)'>
-            <path
-              d='M0.371729633,8.89614246 C-0.701270367,5.54614246 0.553729633,1.38114246 4.07072963,0.249142462 C5.92072963,-0.347857538 8.20372963,0.150142462 9.50072963,1.93914246 C10.7237296,0.0841424625 13.0727296,-0.343857538 14.9207296,0.249142462 C18.4367296,1.38114246 19.6987296,5.54614246 18.6267296,8.89614246 C16.9567296,14.2061425 11.1297296,16.9721425 9.50072963,16.9721425 C7.87272963,16.9721425 2.09772963,14.2681425 0.371729633,8.89614246 Z'>
-            </path>
-            <path d='M13.23843,4.013842 C14.44543,4.137842 15.20043,5.094842 15.15543,6.435842'></path>
-          </g>
-        </svg></a>
-    </div>
-    <p id="ket">Sentuh LOVEnya!</p>
-
-    <div class="kumpulanstiker">
-      <!-- Stiker untuk Konten -->
-      <img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/tUuoW8eSNv7D3DaDoO1S/5-4.thumb128.png" id="fotostiker" />
-      <img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/oWYf1UygfDXl5eJJEfrK/13-1.thumb128.png" id="fotostiker1" />
-      <img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/tUuoW8eSNv7D3DaDoO1S/9-4.thumb128.png" id="fotostikerPopup" />
-      <img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/WX4Vz3frBWAX86Tfvzg4/8-1.thumb128.png" id="fotostikerPopupCon" />
-      <img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/WX4Vz3frBWAX86Tfvzg4/28-1.thumb128.png" id="fotostikerPopupCan" />
-    </div>
-
-    <div>
-      <div id='pergeseran'>
-
-        <!-- Pesan -->
-        <p><b><img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/tUuoW8eSNv7D3DaDoO1S/1-4.thumb128.png" /><br>
-            <span>Hai putra 🤭</span>
-          </b></p>
-
-        <p><b><img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/tUuoW8eSNv7D3DaDoO1S/3-4.thumb128.png" /><br>
-            <span>Aku Cuma Mau<br>Bilang Nih 😆</span>
-          </b></p>
-
-        <p><b><img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/tUuoW8eSNv7D3DaDoO1S/4-4.thumb128.png" /><br>
-            <span>Ciyee yang Hari Ini Ultah 😜</span>
-          </b></p>
-
-        <p><b><img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/N1dsm3FCGS1OGDwxN8K8/2-1.thumb128.png" /><br>
-            <span class="ft">Selamat Ulang Tahun! 🥳</span>
-          </b></p>
-
-        <p><b><img src="https://wsrv.nl/?url=ssl:cdn.cdnstep.com/oWYf1UygfDXl5eJJEfrK/0-1.thumb128.png" /><br>
-            <span>Moga Panjang Umur<br>dan Sehat Selalu yaa 🥰</span>
-          </b></p>
-
+    <div class="featured-quote glass card-xl" id="featuredQuote">
+      <svg class="quote-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.17 6A5.17 5.17 0 0 0 2 11.17V18h6v-6H5.5a1.67 1.67 0 0 1 1.67-1.67V6zm10 0A5.17 5.17 0 0 0 12 11.17V18h6v-6h-2.5a1.67 1.67 0 0 1 1.67-1.67V6z"/></svg>
+      <p class="featured-text" id="featuredText">…</p>
+      <span class="featured-author" id="featuredAuthor">— Unknown</span>
+      <div class="featured-actions">
+        <button id="prevQuote" class="icon-btn glass-hover" title="Sebelumnya">‹</button>
+        <button id="shuffleQuote" class="icon-btn glass-hover" title="Acak">⤫</button>
+        <button id="nextQuote" class="icon-btn glass-hover" title="Selanjutnya">›</button>
       </div>
     </div>
 
-    <!-- Edit Pesan Akhir di Sini -->
-    <div>
-      <blockquote id='bq'>
-        <p id="teksnim">Happy Level Up Day! 🥳</p>
-        <p id="kalimat"><span id="klganti"><b>Canda yaa wkwk 🤣</b><br><br></span>Intinya semoga di hari bertambahnya<br>usia kamu ini, kamu bisa menjadi<br>pribadi yang lebih baik lagi dan jangan<br>lupa semangat terus buat kejar semua<br>keinginan kamu yaa.. 🥳<br><br><span class="ft">Wish You All The Best ✨</span></p>
-      </blockquote>
-    </div>
+    <div class="quotes-grid" id="quotesGrid"></div>
+  </section>
 
-    <div id="Tombol">
-      <a onClick="multifungsi()">
-        <b id="tmbl">Geser &#128073;</b>
-      </a>
+  <!-- GALLERY -->
+  <section id="gallery" class="section">
+    <div class="section-head">
+      <span class="eyebrow">Gallery</span>
+      <h2>Momen dalam gambar.</h2>
+      <p class="muted">Gambar bisa diganti kapan saja lewat menu Edit.</p>
     </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
 
+  <!-- FOOTER -->
+  <footer class="footer glass">
+    <p>© <span id="year"></span> <span id="footerName">Nama Kamu</span>. Dibuat dengan cinta & kata.</p>
+  </footer>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+    <div class="modal glass card-xl" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>Edit Konten</h3>
+        <button class="icon-btn" id="closeModal" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="profile">Profile</button>
+        <button class="tab" data-tab="quotes">Quotes</button>
+        <button class="tab" data-tab="images">Gambar</button>
+        <button class="tab" data-tab="theme">Tema</button>
+      </div>
+
+      <!-- Tab: Profile -->
+      <div class="tab-panel active" data-panel="profile">
+        <label>Nama
+          <input type="text" id="inpName" placeholder="Nama kamu" />
+        </label>
+        <label>Role / Julukan
+          <input type="text" id="inpRole" placeholder="Quote Collector" />
+        </label>
+        <label>Tagline (Hero)
+          <input type="text" id="inpTagline" placeholder="Kata-kata pilihan untuk hari-harimu" />
+        </label>
+        <label>Bio
+          <textarea id="inpBio" rows="3" placeholder="Tentang saya..."></textarea>
+        </label>
+        <div class="grid-2">
+          <label>Lokasi
+            <input type="text" id="inpLocation" />
+          </label>
+          <label>Hobi
+            <input type="text" id="inpHobby" />
+          </label>
+        </div>
+        <label>Motto
+          <input type="text" id="inpMotto" />
+        </label>
+        <label>URL Foto Profile
+          <input type="url" id="inpAvatar" placeholder="https://... atau biarkan kosong untuk upload" />
+        </label>
+        <label class="file-label">atau Upload dari device
+          <input type="file" id="inpAvatarFile" accept="image/*" />
+        </label>
+      </div>
+
+      <!-- Tab: Quotes -->
+      <div class="tab-panel" data-panel="quotes">
+        <div class="add-quote">
+          <input type="text" id="newQuoteText" placeholder="Tulis quote baru..." />
+          <input type="text" id="newQuoteAuthor" placeholder="Penulis (opsional)" />
+          <button class="btn btn-primary" id="addQuoteBtn">Tambah</button>
+        </div>
+        <ul class="editable-list" id="quotesList"></ul>
+      </div>
+
+      <!-- Tab: Images -->
+      <div class="tab-panel" data-panel="images">
+        <div class="add-image">
+          <input type="url" id="newImageUrl" placeholder="URL gambar (https://...)" />
+          <input type="file" id="newImageFile" accept="image/*" />
+          <button class="btn btn-primary" id="addImageBtn">Tambah</button>
+        </div>
+        <div class="image-manage" id="imageManage"></div>
+      </div>
+
+      <!-- Tab: Theme -->
+      <div class="tab-panel" data-panel="theme">
+        <p class="muted">Pilih palet warna background dinamis.</p>
+        <div class="theme-grid" id="themeGrid"></div>
+        <label class="switch-wrap">
+          <input type="checkbox" id="inpBlurStrong" />
+          <span>Blur ekstra kuat</span>
+        </label>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="resetBtn">Reset Default</button>
+        <button class="btn btn-primary" id="saveBtn">Simpan Perubahan</button>
+      </div>
+    </div>
   </div>
 
-  <script src="https://htmlku.com/harimu/play/script.js"></script>
-  <script>
-    function bqmuncul() {
-      if (poinjwb == 1) {
-        katakata = kalimat.innerHTML; kalimat.innerHTML = "";
-      } else {
-        klganti.innerHTML = "Udah ah segitu aja 🤣<br><br>"; katakata = kalimat.innerHTML; kalimat.innerHTML = "";
-      }
-      Content.style = "opacity:1;margin-top:7vh"; fotostiker.style = "display:none"; pergeseran.style = "display:none"; Tombol.style = ""; bq.style = "position:relative;opacity:1;visibility:visible;margin-top:20px;transform: scale(1);";
-      setTimeout(kalimatakhir, 200); ftganti = 0; fthilang();
-    }
-
-    tompositif = "Mau";
-    tomnegatif = "Gamau";
-    async function aksibalas() {
-      var { isConfirmed: prtanya } = await swals.fire({
-        title: 'Mau Kado Gak Nih? 🤭❤️',
-        imageUrl: '' + fotostikerPopup.src, showCancelButton: true, confirmButtonText: '' + tompositif, cancelButtonText: '' + tomnegatif, cancelButtonColor: '#FF0000',
-      });
-      if (prtanya) {
-        await swalst.fire({
-          title: 'Tapi Boong! 🤣',
-          html: 'Gajadi ngasih kado ah 😜❤️',
-          imageUrl: '' + fotostikerPopupCon.src,
-        });
-        poinjwb = 1;
-      } else {
-        await swals.fire({
-          title: 'Yaaahh!',
-          html: 'Yaudah kalo gamau 😜❤️',
-          imageUrl: '' + fotostikerPopupCan.src,
-        });
-        poinjwb = 2;
-      }
-      bqmuncul();
-    }
-  </script>
+  <script src="script.js"></script>
 </body>
-
-  </html>
+</html>
