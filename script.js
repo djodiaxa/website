@@ -1,17 +1,19 @@
 /* =========================================================
-   Quotes of Life — App Logic
-   Data stored in localStorage so everything persists.
+   Quotes of Life — Monochrome Edition
+   Data stored in localStorage. Edit mode is password-gated.
    ========================================================= */
 
 const STORAGE_KEY = "quotes_personal_site_v1";
+const AUTH_KEY = "quotes_site_auth_v1";
+const SESSION_KEY = "quotes_site_session_v1";
 
 const DEFAULT_DATA = {
   profile: {
-    name: "Aditya Putra",
-    role: "Quote Collector · Dreamer",
+    name: "Nama Kamu",
+    role: "Quote Collector",
     tagline: "Koleksi quotes pilihan yang menemani hari-harimu. Bersih, tenang, dan menyentuh.",
-    bio: "Halo! Saya seorang yang percaya bahwa kata-kata punya kekuatan untuk mengubah hari. Di sini saya mengumpulkan quotes yang bermakna — dari buku, film, percakapan, atau yang terlintas sendiri.",
-    location: "Jakarta, Indonesia",
+    bio: "Halo! Saya percaya kata-kata punya kekuatan untuk mengubah hari. Di sini saya mengumpulkan quotes yang bermakna — dari buku, film, percakapan, atau yang terlintas sendiri.",
+    location: "Indonesia",
     hobby: "Membaca, Menulis, Fotografi",
     motto: "Tetap bertumbuh, perlahan tapi pasti.",
     avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&h=400&fit=crop",
@@ -32,40 +34,44 @@ const DEFAULT_DATA = {
     "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800",
     "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800",
   ],
-  theme: {
-    palette: "violet",
+  settings: {
     blurStrong: false,
   },
 };
 
-const THEMES = {
-  violet: { name: "Violet Dream", blobs: ["#7c3aed", "#3b82f6", "#ec4899", "#22d3ee"], accent: "#a78bfa", accent2: "#60a5fa", accent3: "#f472b6" },
-  sunset: { name: "Sunset", blobs: ["#f97316", "#ef4444", "#db2777", "#8b5cf6"], accent: "#fb923c", accent2: "#f472b6", accent3: "#a78bfa" },
-  ocean: { name: "Ocean", blobs: ["#0ea5e9", "#06b6d4", "#3b82f6", "#6366f1"], accent: "#38bdf8", accent2: "#818cf8", accent3: "#2dd4bf" },
-  forest: { name: "Forest", blobs: ["#10b981", "#22c55e", "#14b8a6", "#84cc16"], accent: "#34d399", accent2: "#a3e635", accent3: "#2dd4bf" },
-  mono: { name: "Mono", blobs: ["#64748b", "#334155", "#94a3b8", "#475569"], accent: "#cbd5e1", accent2: "#94a3b8", accent3: "#e2e8f0" },
-  rose: { name: "Rose Gold", blobs: ["#f43f5e", "#e11d48", "#f59e0b", "#ec4899"], accent: "#fb7185", accent2: "#f59e0b", accent3: "#f472b6" },
-};
+// ============ Helpers ============
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val != null ? val : ""; }
+function escapeHtml(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function escapeAttr(s) { return escapeHtml(s).replace(/'/g, "&#39;"); }
+
+// Simple hash (not cryptographic strength, but enough for casual page protection)
+async function hashPassword(pw) {
+  if (window.crypto && crypto.subtle) {
+    const enc = new TextEncoder().encode(pw);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  // fallback
+  let h = 0; for (let i = 0; i < pw.length; i++) { h = ((h << 5) - h) + pw.charCodeAt(i); h |= 0; }
+  return "fallback-" + h;
+}
 
 // ============ Data ============
 let data = loadData();
 let currentFeatured = 0;
-
-function deepClone(obj) {
-  return JSON.parse(JSON.stringify(obj));
-}
+let isAdmin = sessionStorage.getItem(SESSION_KEY) === "1";
 
 function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return deepClone(DEFAULT_DATA);
     const parsed = JSON.parse(raw);
-    // merge with defaults to prevent missing keys
     return {
-      profile: { ...DEFAULT_DATA.profile, ...(parsed.profile || {}) },
-      quotes: parsed.quotes?.length ? parsed.quotes : DEFAULT_DATA.quotes,
-      images: parsed.images?.length ? parsed.images : DEFAULT_DATA.images,
-      theme: { ...DEFAULT_DATA.theme, ...(parsed.theme || {}) },
+      profile: Object.assign({}, DEFAULT_DATA.profile, parsed.profile || {}),
+      quotes: (parsed.quotes && parsed.quotes.length) ? parsed.quotes : DEFAULT_DATA.quotes,
+      images: (parsed.images && parsed.images.length) ? parsed.images : DEFAULT_DATA.images,
+      settings: Object.assign({}, DEFAULT_DATA.settings, parsed.settings || {}),
     };
   } catch (e) {
     return deepClone(DEFAULT_DATA);
@@ -80,8 +86,9 @@ function renderAll() {
   renderProfile();
   renderQuotes();
   renderGallery();
-  renderTheme();
+  renderSettings();
   renderStats();
+  updateEditButtonVisibility();
 }
 
 function renderProfile() {
@@ -101,9 +108,8 @@ function renderProfile() {
 }
 
 function renderQuotes() {
-  // featured
   if (!data.quotes.length) {
-    setText("featuredText", "Belum ada quote. Tambahkan lewat Edit.");
+    setText("featuredText", "Belum ada quote.");
     setText("featuredAuthor", "");
   } else {
     currentFeatured = Math.min(currentFeatured, data.quotes.length - 1);
@@ -113,8 +119,8 @@ function renderQuotes() {
     ft.style.opacity = 0;
     fa.style.opacity = 0;
     setTimeout(() => {
-      ft.textContent = `"${q.text}"`;
-      fa.textContent = q.author ? `— ${q.author}` : "— Unknown";
+      ft.textContent = '"' + q.text + '"';
+      fa.textContent = q.author ? "— " + q.author : "— Unknown";
       ft.style.transition = "opacity .5s ease";
       fa.style.transition = "opacity .5s ease";
       ft.style.opacity = 1;
@@ -122,17 +128,15 @@ function renderQuotes() {
     }, 120);
   }
 
-  // grid
   const grid = document.getElementById("quotesGrid");
   grid.innerHTML = "";
   data.quotes.forEach((q, idx) => {
     const card = document.createElement("div");
     card.className = "quote-card reveal";
-    card.innerHTML = `
-      <span class="q-accent"></span>
-      <p>"${escapeHtml(q.text)}"</p>
-      <span class="author">— ${escapeHtml(q.author || "Unknown")}</span>
-    `;
+    card.innerHTML =
+      '<span class="q-accent"></span>' +
+      '<p>"' + escapeHtml(q.text) + '"</p>' +
+      '<span class="author">— ' + escapeHtml(q.author || "Unknown") + '</span>';
     card.addEventListener("click", () => {
       currentFeatured = idx;
       renderQuotes();
@@ -150,7 +154,7 @@ function renderGallery() {
   data.images.forEach((src) => {
     const item = document.createElement("div");
     item.className = "gallery-item reveal";
-    item.innerHTML = `<img src="${escapeAttr(src)}" alt="Gallery image" loading="lazy" />`;
+    item.innerHTML = '<img src="' + escapeAttr(src) + '" alt="Gallery image" loading="lazy" />';
     g.appendChild(item);
   });
   observeReveal();
@@ -161,41 +165,17 @@ function renderStats() {
   setText("statImages", data.images.length);
 }
 
-function renderTheme() {
-  const t = THEMES[data.theme.palette] || THEMES.violet;
-  const blobs = document.querySelectorAll(".blob");
-  blobs.forEach((b, i) => { b.style.background = t.blobs[i % t.blobs.length]; });
-
-  document.documentElement.style.setProperty("--accent", t.accent);
-  document.documentElement.style.setProperty("--accent-2", t.accent2);
-  document.documentElement.style.setProperty("--accent-3", t.accent3);
-
-  document.body.classList.toggle("blur-strong", !!data.theme.blurStrong);
-
-  // theme grid swatches
-  const grid = document.getElementById("themeGrid");
-  if (grid) {
-    grid.innerHTML = "";
-    Object.entries(THEMES).forEach(([key, theme]) => {
-      const s = document.createElement("div");
-      s.className = "theme-swatch" + (key === data.theme.palette ? " active" : "");
-      s.style.background = `linear-gradient(135deg, ${theme.blobs[0]}, ${theme.blobs[1]}, ${theme.blobs[2]})`;
-      s.title = theme.name;
-      s.addEventListener("click", () => {
-        data.theme.palette = key;
-        renderTheme();
-      });
-      grid.appendChild(s);
-    });
-  }
+function renderSettings() {
+  document.body.classList.toggle("blur-strong", !!data.settings.blurStrong);
   const blurBox = document.getElementById("inpBlurStrong");
-  if (blurBox) blurBox.checked = !!data.theme.blurStrong;
+  if (blurBox) blurBox.checked = !!data.settings.blurStrong;
 }
 
-// ============ Helpers ============
-function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val ?? ""; }
-function escapeHtml(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function escapeAttr(s) { return escapeHtml(s).replace(/'/g, "&#39;"); }
+function updateEditButtonVisibility() {
+  const btn = document.getElementById("editBtn");
+  if (isAdmin) btn.classList.add("visible");
+  else btn.classList.remove("visible");
+}
 
 function toast(msg) {
   let t = document.querySelector(".toast");
@@ -206,15 +186,145 @@ function toast(msg) {
   t._tid = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-// ============ Modal ============
+// ============ Password / Admin Gate ============
+const pwOverlay = document.getElementById("pwOverlay");
+const pwInput = document.getElementById("pwInput");
+const pwConfirm = document.getElementById("pwConfirm");
+const pwConfirmWrap = document.getElementById("pwConfirmWrap");
+const pwError = document.getElementById("pwError");
+const pwTitle = document.getElementById("pwTitle");
+const pwHint = document.getElementById("pwHint");
+
+function openPwPrompt() {
+  if (isAdmin) { openModal(); return; }
+  const hasPw = !!localStorage.getItem(AUTH_KEY);
+  pwInput.value = "";
+  pwConfirm.value = "";
+  pwError.textContent = "";
+  if (hasPw) {
+    pwTitle.textContent = "Masuk Admin";
+    pwHint.textContent = "Masukkan password untuk membuka mode edit.";
+    pwConfirmWrap.style.display = "none";
+  } else {
+    pwTitle.textContent = "Buat Password";
+    pwHint.innerHTML = "Belum ada password. Buat dulu password admin untuk web kamu.<br>Password disimpan hanya di perangkat ini.";
+    pwConfirmWrap.style.display = "block";
+  }
+  pwOverlay.classList.add("open");
+  pwOverlay.setAttribute("aria-hidden", "false");
+  setTimeout(() => pwInput.focus(), 100);
+}
+function closePwPrompt() {
+  pwOverlay.classList.remove("open");
+  pwOverlay.setAttribute("aria-hidden", "true");
+}
+
+document.getElementById("closePw").addEventListener("click", closePwPrompt);
+pwOverlay.addEventListener("click", (e) => { if (e.target === pwOverlay) closePwPrompt(); });
+
+document.getElementById("pwSubmit").addEventListener("click", submitPassword);
+pwInput.addEventListener("keydown", (e) => { if (e.key === "Enter") submitPassword(); });
+pwConfirm.addEventListener("keydown", (e) => { if (e.key === "Enter") submitPassword(); });
+
+async function submitPassword() {
+  const pw = pwInput.value;
+  const stored = localStorage.getItem(AUTH_KEY);
+
+  if (!pw || pw.length < 4) {
+    pwError.textContent = "Password minimal 4 karakter.";
+    return;
+  }
+
+  if (!stored) {
+    // Set new password
+    if (pw !== pwConfirm.value) {
+      pwError.textContent = "Konfirmasi password tidak cocok.";
+      return;
+    }
+    const h = await hashPassword(pw);
+    localStorage.setItem(AUTH_KEY, h);
+    sessionStorage.setItem(SESSION_KEY, "1");
+    isAdmin = true;
+    closePwPrompt();
+    updateEditButtonVisibility();
+    openModal();
+    toast("Password berhasil dibuat ✓");
+  } else {
+    // Login
+    const h = await hashPassword(pw);
+    if (h === stored) {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      isAdmin = true;
+      closePwPrompt();
+      updateEditButtonVisibility();
+      openModal();
+      toast("Masuk sebagai admin ✓");
+    } else {
+      pwError.textContent = "Password salah.";
+      pwInput.value = "";
+      pwInput.focus();
+    }
+  }
+}
+
+// Forgot password — allow only if user confirms (wipes auth + data stays)
+document.getElementById("pwResetBtn").addEventListener("click", () => {
+  if (!confirm("Reset password? Password lama akan dihapus dan kamu bisa buat password baru. Data konten tetap aman.")) return;
+  localStorage.removeItem(AUTH_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+  isAdmin = false;
+  toast("Password di-reset. Buat password baru.");
+  openPwPrompt();
+});
+
+// ============ Hidden Trigger for Admin Access ============
+// 1) Keyboard shortcut: Ctrl + Shift + E (or Cmd + Shift + E on Mac)
+document.addEventListener("keydown", (e) => {
+  const isMac = /Mac/.test(navigator.platform);
+  const meta = isMac ? e.metaKey : e.ctrlKey;
+  if (meta && e.shiftKey && (e.key === "E" || e.key === "e")) {
+    e.preventDefault();
+    openPwPrompt();
+  }
+  if (e.key === "Escape") {
+    if (pwOverlay.classList.contains("open")) closePwPrompt();
+    if (modal.classList.contains("open")) closeModal();
+  }
+});
+
+// 2) URL hash: #admin
+function checkHash() {
+  if (location.hash === "#admin") {
+    history.replaceState(null, "", location.pathname + location.search);
+    openPwPrompt();
+  }
+}
+window.addEventListener("hashchange", checkHash);
+checkHash();
+
+// 3) Triple-click brand logo
+let brandClicks = 0, brandTimer;
+document.getElementById("navBrand").addEventListener("click", () => {
+  brandClicks++;
+  clearTimeout(brandTimer);
+  brandTimer = setTimeout(() => { brandClicks = 0; }, 700);
+  if (brandClicks >= 3) {
+    brandClicks = 0;
+    openPwPrompt();
+  }
+});
+
+// ============ Edit Modal ============
 const modal = document.getElementById("modalOverlay");
-document.getElementById("editBtn").addEventListener("click", openModal);
+document.getElementById("editBtn").addEventListener("click", () => {
+  if (isAdmin) openModal();
+  else openPwPrompt();
+});
 document.getElementById("closeModal").addEventListener("click", closeModal);
 modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
 
 function openModal() {
-  // populate profile inputs
+  if (!isAdmin) { openPwPrompt(); return; }
   const p = data.profile;
   document.getElementById("inpName").value = p.name || "";
   document.getElementById("inpRole").value = p.role || "";
@@ -223,11 +333,13 @@ function openModal() {
   document.getElementById("inpLocation").value = p.location || "";
   document.getElementById("inpHobby").value = p.hobby || "";
   document.getElementById("inpMotto").value = p.motto || "";
-  document.getElementById("inpAvatar").value = p.avatar?.startsWith("data:") ? "" : (p.avatar || "");
+  const av = p.avatar || "";
+  document.getElementById("inpAvatar").value = av.indexOf("data:") === 0 ? "" : av;
+  document.getElementById("inpNewPassword").value = "";
 
   renderQuotesList();
   renderImageManage();
-  renderTheme();
+  renderSettings();
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
 }
@@ -242,7 +354,7 @@ document.querySelectorAll(".tab").forEach(t => {
     document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
     document.querySelectorAll(".tab-panel").forEach(x => x.classList.remove("active"));
     t.classList.add("active");
-    document.querySelector(`.tab-panel[data-panel="${t.dataset.tab}"]`).classList.add("active");
+    document.querySelector('.tab-panel[data-panel="' + t.dataset.tab + '"]').classList.add("active");
   });
 });
 
@@ -252,20 +364,16 @@ function renderQuotesList() {
   list.innerHTML = "";
   data.quotes.forEach((q, idx) => {
     const li = document.createElement("li");
-    li.innerHTML = `
-      <div style="flex:1">
-        <div class="q-txt">"${escapeHtml(q.text)}"</div>
-        <span class="q-aut">— ${escapeHtml(q.author || "Unknown")}</span>
-      </div>
-      <button class="del-btn" title="Hapus">✕</button>
-    `;
+    li.innerHTML =
+      '<div style="flex:1">' +
+        '<div class="q-txt">"' + escapeHtml(q.text) + '"</div>' +
+        '<span class="q-aut">— ' + escapeHtml(q.author || "Unknown") + '</span>' +
+      '</div>' +
+      '<button class="del-btn" title="Hapus">&times;</button>';
     li.querySelector(".del-btn").addEventListener("click", () => {
       if (confirm("Hapus quote ini?")) {
         data.quotes.splice(idx, 1);
-        renderQuotesList();
-        renderQuotes();
-        renderStats();
-        saveData();
+        renderQuotesList(); renderQuotes(); renderStats(); saveData();
         toast("Quote dihapus");
       }
     });
@@ -281,10 +389,7 @@ document.getElementById("addQuoteBtn").addEventListener("click", () => {
   document.getElementById("newQuoteText").value = "";
   document.getElementById("newQuoteAuthor").value = "";
   currentFeatured = 0;
-  renderQuotesList();
-  renderQuotes();
-  renderStats();
-  saveData();
+  renderQuotesList(); renderQuotes(); renderStats(); saveData();
   toast("Quote ditambahkan");
 });
 
@@ -295,13 +400,10 @@ function renderImageManage() {
   data.images.forEach((src, idx) => {
     const d = document.createElement("div");
     d.className = "thumb";
-    d.innerHTML = `<img src="${escapeAttr(src)}" alt="" /><button title="Hapus">✕</button>`;
+    d.innerHTML = '<img src="' + escapeAttr(src) + '" alt="" /><button title="Hapus">&times;</button>';
     d.querySelector("button").addEventListener("click", () => {
       data.images.splice(idx, 1);
-      renderImageManage();
-      renderGallery();
-      renderStats();
-      saveData();
+      renderImageManage(); renderGallery(); renderStats(); saveData();
       toast("Gambar dihapus");
     });
     box.appendChild(d);
@@ -320,10 +422,7 @@ document.getElementById("addImageBtn").addEventListener("click", async () => {
   }
   document.getElementById("newImageUrl").value = "";
   document.getElementById("newImageFile").value = "";
-  renderImageManage();
-  renderGallery();
-  renderStats();
-  saveData();
+  renderImageManage(); renderGallery(); renderStats(); saveData();
   toast("Gambar ditambahkan");
 });
 
@@ -334,7 +433,7 @@ document.getElementById("inpAvatarFile").addEventListener("change", async (e) =>
   const dataUrl = await fileToDataURL(file);
   data.profile.avatar = dataUrl;
   document.getElementById("inpAvatar").value = "";
-  toast("Foto profile di-upload. Klik Simpan untuk terapkan.");
+  toast("Foto di-upload. Klik Simpan untuk terapkan.");
 });
 
 function fileToDataURL(file) {
@@ -346,14 +445,23 @@ function fileToDataURL(file) {
   });
 }
 
-// Blur strong toggle
+// Blur toggle
 document.getElementById("inpBlurStrong").addEventListener("change", (e) => {
-  data.theme.blurStrong = e.target.checked;
-  renderTheme();
+  data.settings.blurStrong = e.target.checked;
+  renderSettings();
 });
 
-// Save button
-document.getElementById("saveBtn").addEventListener("click", () => {
+// Logout
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem(SESSION_KEY);
+  isAdmin = false;
+  closeModal();
+  updateEditButtonVisibility();
+  toast("Keluar dari mode admin");
+});
+
+// Save
+document.getElementById("saveBtn").addEventListener("click", async () => {
   const p = data.profile;
   p.name = document.getElementById("inpName").value.trim() || "Anonim";
   p.role = document.getElementById("inpRole").value.trim();
@@ -365,15 +473,24 @@ document.getElementById("saveBtn").addEventListener("click", () => {
   const urlAvatar = document.getElementById("inpAvatar").value.trim();
   if (urlAvatar) p.avatar = urlAvatar;
 
+  // Change password if provided
+  const newPw = document.getElementById("inpNewPassword").value;
+  if (newPw) {
+    if (newPw.length < 4) { toast("Password baru minimal 4 karakter"); return; }
+    const h = await hashPassword(newPw);
+    localStorage.setItem(AUTH_KEY, h);
+    toast("Password admin diperbarui");
+  }
+
   saveData();
   renderAll();
   closeModal();
   toast("Perubahan tersimpan ✓");
 });
 
-// Reset default
+// Reset
 document.getElementById("resetBtn").addEventListener("click", () => {
-  if (!confirm("Reset semua data ke default? Ini akan menghapus semua perubahanmu.")) return;
+  if (!confirm("Reset semua data konten ke default? Password admin tetap.")) return;
   data = deepClone(DEFAULT_DATA);
   saveData();
   renderAll();
@@ -394,25 +511,26 @@ document.getElementById("nextQuote").addEventListener("click", () => {
 });
 document.getElementById("shuffleQuote").addEventListener("click", () => {
   if (data.quotes.length < 2) return;
-  let n; do { n = Math.floor(Math.random() * data.quotes.length); } while (n === currentFeatured);
+  let n;
+  do { n = Math.floor(Math.random() * data.quotes.length); } while (n === currentFeatured);
   currentFeatured = n;
   renderQuotes();
 });
 
-// Auto-rotate featured quote
-let autoRotateId = setInterval(() => {
+// Auto-rotate
+setInterval(() => {
   if (!data.quotes.length || document.hidden) return;
   currentFeatured = (currentFeatured + 1) % data.quotes.length;
   renderQuotes();
 }, 8000);
 
-// ============ Parallax blobs on mouse ============
+// ============ Parallax blobs ============
 document.addEventListener("mousemove", (e) => {
   const x = (e.clientX / window.innerWidth - 0.5) * 2;
   const y = (e.clientY / window.innerHeight - 0.5) * 2;
   document.querySelectorAll(".blob").forEach((b, i) => {
     const depth = (i + 1) * 8;
-    b.style.translate = `${x * depth}px ${y * depth}px`;
+    b.style.translate = (x * depth) + "px " + (y * depth) + "px";
   });
 });
 
@@ -432,7 +550,5 @@ function observeReveal() {
 // ============ Init ============
 document.getElementById("year").textContent = new Date().getFullYear();
 renderAll();
-
-// Reveal initial elements
 document.querySelectorAll(".hero-text, .profile-card, .about-photo, .about-text, .featured-quote, .section-head").forEach(el => el.classList.add("reveal"));
 observeReveal();

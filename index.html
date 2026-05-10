@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quotes of Life - Personal</title>
+  <title>Quotes of Life</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -13,6 +13,7 @@
 
   <!-- Dynamic Animated Background -->
   <div class="bg-wrap" aria-hidden="true">
+    <div class="grid-lines"></div>
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
     <div class="blob blob-3"></div>
@@ -22,7 +23,7 @@
 
   <!-- Navigation -->
   <nav class="nav glass">
-    <div class="nav-brand">
+    <div class="nav-brand" id="navBrand" title="Brand">
       <span class="logo-dot"></span>
       <span class="brand-text">Quotes<span class="accent">.</span></span>
     </div>
@@ -56,7 +57,7 @@
         <div class="hero-meta">
           <div><strong id="statQuotes">0</strong><span>Quotes</span></div>
           <div><strong id="statImages">0</strong><span>Gambar</span></div>
-          <div><strong>∞</strong><span>Inspirasi</span></div>
+          <div><strong>&infin;</strong><span>Inspirasi</span></div>
         </div>
       </div>
 
@@ -66,7 +67,7 @@
             <img id="heroAvatar" src="" alt="Profile" />
           </div>
           <h3 id="heroName">Nama Kamu</h3>
-          <p id="heroRole">Quote Collector · Dreamer</p>
+          <p id="heroRole">Quote Collector</p>
           <div class="socials">
             <a href="#" title="Instagram" class="glass-hover">IG</a>
             <a href="#" title="Twitter" class="glass-hover">X</a>
@@ -92,7 +93,7 @@
       </div>
       <div class="about-text glass card-lg">
         <h3 id="aboutName">Nama Kamu</h3>
-        <p id="aboutBio">Ceritakan sedikit tentang dirimu di sini. Mungkin tentang kenapa kamu suka mengumpulkan quotes, atau filosofi hidup yang kamu pegang.</p>
+        <p id="aboutBio">Ceritakan sedikit tentang dirimu di sini.</p>
         <ul class="about-list">
           <li><span>Lokasi</span><b id="aboutLocation">Indonesia</b></li>
           <li><span>Hobi</span><b id="aboutHobby">Membaca, Menulis</b></li>
@@ -107,17 +108,16 @@
     <div class="section-head">
       <span class="eyebrow">Quotes</span>
       <h2>Kata yang menetap di hati.</h2>
-      <p class="muted">Klik tombol Edit di kanan atas untuk menambah atau mengubah quote.</p>
     </div>
 
     <div class="featured-quote glass card-xl" id="featuredQuote">
       <svg class="quote-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.17 6A5.17 5.17 0 0 0 2 11.17V18h6v-6H5.5a1.67 1.67 0 0 1 1.67-1.67V6zm10 0A5.17 5.17 0 0 0 12 11.17V18h6v-6h-2.5a1.67 1.67 0 0 1 1.67-1.67V6z"/></svg>
-      <p class="featured-text" id="featuredText">…</p>
-      <span class="featured-author" id="featuredAuthor">— Unknown</span>
+      <p class="featured-text" id="featuredText">&hellip;</p>
+      <span class="featured-author" id="featuredAuthor">&mdash; Unknown</span>
       <div class="featured-actions">
-        <button id="prevQuote" class="icon-btn glass-hover" title="Sebelumnya">‹</button>
-        <button id="shuffleQuote" class="icon-btn glass-hover" title="Acak">⤫</button>
-        <button id="nextQuote" class="icon-btn glass-hover" title="Selanjutnya">›</button>
+        <button id="prevQuote" class="icon-btn glass-hover" title="Sebelumnya">&lsaquo;</button>
+        <button id="shuffleQuote" class="icon-btn glass-hover" title="Acak">&#10561;</button>
+        <button id="nextQuote" class="icon-btn glass-hover" title="Selanjutnya">&rsaquo;</button>
       </div>
     </div>
 
@@ -129,29 +129,50 @@
     <div class="section-head">
       <span class="eyebrow">Gallery</span>
       <h2>Momen dalam gambar.</h2>
-      <p class="muted">Gambar bisa diganti kapan saja lewat menu Edit.</p>
     </div>
     <div class="gallery-grid" id="galleryGrid"></div>
   </section>
 
   <!-- FOOTER -->
   <footer class="footer glass">
-    <p>© <span id="year"></span> <span id="footerName">Nama Kamu</span>. Dibuat dengan cinta & kata.</p>
+    <p>&copy; <span id="year"></span> <span id="footerName">Nama Kamu</span>. Dibuat dengan cinta & kata.</p>
   </footer>
 
-  <!-- EDIT MODAL -->
+  <!-- PASSWORD MODAL (Owner only) -->
+  <div class="modal-overlay" id="pwOverlay" aria-hidden="true">
+    <div class="modal modal-sm glass card-xl" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="pwTitle">Masuk Admin</h3>
+        <button class="icon-btn" id="closePw" aria-label="Tutup">&times;</button>
+      </div>
+      <p class="hint-text" id="pwHint">Masukkan password untuk membuka mode edit.</p>
+      <label>Password
+        <input type="password" id="pwInput" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="off" />
+      </label>
+      <label id="pwConfirmWrap" style="display:none;">Konfirmasi Password
+        <input type="password" id="pwConfirm" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="off" />
+      </label>
+      <div class="pw-error" id="pwError"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="pwResetBtn" title="Lupa password? Reset (butuh akses localStorage)">Lupa?</button>
+        <button class="btn btn-primary" id="pwSubmit">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL (unlocked only) -->
   <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
     <div class="modal glass card-xl" role="dialog" aria-modal="true">
       <div class="modal-head">
         <h3>Edit Konten</h3>
-        <button class="icon-btn" id="closeModal" aria-label="Tutup">✕</button>
+        <button class="icon-btn" id="closeModal" aria-label="Tutup">&times;</button>
       </div>
 
       <div class="tabs">
         <button class="tab active" data-tab="profile">Profile</button>
         <button class="tab" data-tab="quotes">Quotes</button>
         <button class="tab" data-tab="images">Gambar</button>
-        <button class="tab" data-tab="theme">Tema</button>
+        <button class="tab" data-tab="settings">Pengaturan</button>
       </div>
 
       <!-- Tab: Profile -->
@@ -180,7 +201,7 @@
           <input type="text" id="inpMotto" />
         </label>
         <label>URL Foto Profile
-          <input type="url" id="inpAvatar" placeholder="https://... atau biarkan kosong untuk upload" />
+          <input type="url" id="inpAvatar" placeholder="https://..." />
         </label>
         <label class="file-label">atau Upload dari device
           <input type="file" id="inpAvatarFile" accept="image/*" />
@@ -207,14 +228,19 @@
         <div class="image-manage" id="imageManage"></div>
       </div>
 
-      <!-- Tab: Theme -->
-      <div class="tab-panel" data-panel="theme">
-        <p class="muted">Pilih palet warna background dinamis.</p>
-        <div class="theme-grid" id="themeGrid"></div>
+      <!-- Tab: Settings -->
+      <div class="tab-panel" data-panel="settings">
+        <p class="hint-text">
+          Akses admin bisa dibuka lewat shortcut <code>Ctrl + Shift + E</code> atau URL <code>#admin</code>.
+        </p>
         <label class="switch-wrap">
           <input type="checkbox" id="inpBlurStrong" />
-          <span>Blur ekstra kuat</span>
+          <span>Blur background ekstra kuat</span>
         </label>
+        <label>Ganti Password Admin
+          <input type="password" id="inpNewPassword" placeholder="Kosongkan jika tidak diganti" autocomplete="off" />
+        </label>
+        <button class="btn btn-ghost" id="logoutBtn" style="margin-top:10px;">Keluar dari Mode Admin</button>
       </div>
 
       <div class="modal-foot">
