@@ -51,10 +51,14 @@ const THEMES = {
 let data = loadData();
 let currentFeatured = 0;
 
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
 function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_DATA);
+    if (!raw) return deepClone(DEFAULT_DATA);
     const parsed = JSON.parse(raw);
     // merge with defaults to prevent missing keys
     return {
@@ -64,7 +68,7 @@ function loadData() {
       theme: { ...DEFAULT_DATA.theme, ...(parsed.theme || {}) },
     };
   } catch (e) {
-    return structuredClone(DEFAULT_DATA);
+    return deepClone(DEFAULT_DATA);
   }
 }
 function saveData() {
@@ -370,7 +374,7 @@ document.getElementById("saveBtn").addEventListener("click", () => {
 // Reset default
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset semua data ke default? Ini akan menghapus semua perubahanmu.")) return;
-  data = structuredClone(DEFAULT_DATA);
+  data = deepClone(DEFAULT_DATA);
   saveData();
   renderAll();
   closeModal();
