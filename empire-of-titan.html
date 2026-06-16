@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, initial-scale=1" />
+<title>Empire of Titan — Profile</title>
+<meta name="description" content="Empire of Titan — the official knight's profile dashboard." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=MedievalSharp&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stone-900: #0a0806;
+    --stone-800: #1a1310;
+    --stone-700: #2a1e18;
+    --stone-600: #3a2a20;
+    --bronze-900: #3d2815;
+    --bronze-700: #6b4a22;
+    --bronze-500: #a57431;
+    --bronze-400: #c89654;
+    --gold-600: #b8892d;
+    --gold-500: #e6b84a;
+    --gold-400: #f5d57a;
+    --gold-300: #ffe8a7;
+    --ember: #ff7b2e;
+    --ember-soft: #ff9a4a;
+    --blood: #8c2a1a;
+    --ink: #e9d9b2;
+    --ink-dim: #9b8a64;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    color: var(--ink);
+    background: #050302;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* -------------------------------------------------------------
+     BACKGROUND — dark blurred castle hall with firelight & chandeliers
+     ------------------------------------------------------------- */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      /* floor firelight */
+      radial-gradient(ellipse 70% 35% at 50% 95%, rgba(255,120,40,0.35), transparent 70%),
+      /* left chandelier */
+      radial-gradient(circle 260px at 18% 15%, rgba(255,170,80,0.55), rgba(255,120,40,0.18) 40%, transparent 70%),
+      /* right chandelier */
+      radial-gradient(circle 260px at 82% 15%, rgba(255,170,80,0.55), rgba(255,120,40,0.18) 40%, transparent 70%),
+      /* central throne glow */
+      radial-gradient(ellipse 60% 40% at 50% 45%, rgba(180,100,40,0.35), transparent 70%),
+      /* deep hall haze */
+      radial-gradient(ellipse 100% 80% at 50% 60%, rgba(30,12,6,0.6), rgba(6,3,2,0.95) 80%),
+      linear-gradient(180deg, #120a06 0%, #0a0604 50%, #05030 100%);
+    filter: blur(1px);
+  }
+
+  /* Stone wall texture + pillars using CSS gradients */
+  .bg-pillars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      /* left pillar */
+      linear-gradient(90deg, rgba(15,8,4,0.75) 0, rgba(15,8,4,0.75) 80px, transparent 180px),
+      /* right pillar */
+      linear-gradient(270deg, rgba(15,8,4,0.75) 0, rgba(15,8,4,0.75) 80px, transparent 180px),
+      /* floor vignette */
+      linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.6) 100%),
+      /* ceiling vignette */
+      linear-gradient(180deg, rgba(0,0,0,0.55) 0%, transparent 25%);
+  }
+
+  /* Silhouetted armored soldiers on the peripheries */
+  .soldiers {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 55vh;
+    z-index: -1;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 2vw;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 16px rgba(255,110,40,0.25));
+  }
+  .soldiers svg {
+    filter: blur(1.3px);
+  }
+  .soldier-left, .soldier-right {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  /* Floating ember particles */
+  .embers {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .ember {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffc47a, #ff7b2e 60%, transparent 70%);
+    box-shadow: 0 0 8px #ff9a4a, 0 0 16px rgba(255,122,46,0.6);
+    animation: float 9s linear infinite;
+    opacity: 0.8;
+  }
+  @keyframes float {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+  }
+
+  /* -------------------------------------------------------------
+     HEADER — stone & bronze bar with winged logo + nav
+     ------------------------------------------------------------- */
+  .site-header {
+    position: relative;
+    z-index: 10;
+    padding: 14px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background:
+      linear-gradient(180deg, rgba(60,38,20,0.95) 0%, rgba(28,18,10,0.98) 100%),
+      linear-gradient(#1a110a, #1a110a);
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(90deg, transparent, var(--bronze-500), var(--gold-500), var(--bronze-500), transparent) 1;
+    box-shadow:
+      inset 0 1px 0 rgba(255,200,120,0.15),
+      inset 0 -1px 0 rgba(0,0,0,0.8),
+      0 10px 30px rgba(0,0,0,0.6);
+  }
+  .site-header::before,
+  .site-header::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 24px;
+    background:
+      radial-gradient(circle at 50% 50%, var(--bronze-400), var(--bronze-900) 60%, #1a0d05 90%);
+    border-right: 2px solid rgba(0,0,0,0.5);
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.7);
+  }
+  .site-header::before { left: 0; }
+  .site-header::after  { right: 0; border-right: none; border-left: 2px solid rgba(0,0,0,0.5); }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand-mark {
+    width: 72px; height: 56px;
+    filter: drop-shadow(0 0 10px rgba(255,170,80,0.6));
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .brand-text .name {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 3px;
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500) 50%, #7a4d14);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 16px rgba(255,170,80,0.25);
+  }
+  .brand-text .tag {
+    font-family: 'MedievalSharp', serif;
+    color: var(--ink-dim);
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin-top: 4px;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav a {
+    position: relative;
+    color: var(--gold-400);
+    text-decoration: none;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 3px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    transition: all 0.25s ease;
+    text-shadow: 0 0 8px rgba(0,0,0,0.8);
+  }
+  .nav a:hover, .nav a.active {
+    color: var(--gold-300);
+    border-color: rgba(197,139,60,0.6);
+    background:
+      linear-gradient(180deg, rgba(255,170,80,0.08), rgba(0,0,0,0.4));
+    box-shadow:
+      inset 0 0 10px rgba(255,140,50,0.2),
+      0 0 18px rgba(255,140,50,0.25);
+  }
+  .nav a.active::before {
+    content: "";
+    position: absolute;
+    left: 50%; top: -4px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffe29a, #ff7a2e 60%, transparent 70%);
+    box-shadow: 0 0 10px #ff9a4a;
+    transform: translateX(-50%);
+  }
+  .nav .sep {
+    width: 1px; height: 22px;
+    background: linear-gradient(180deg, transparent, var(--bronze-500), transparent);
+    margin: 0 6px;
+  }
+
+  /* -------------------------------------------------------------
+     TITLE BANNER
+     ------------------------------------------------------------- */
+  .title-banner {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 42px 0 22px;
+  }
+  .title-banner h1 {
+    margin: 0;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 46px;
+    letter-spacing: 8px;
+    background: linear-gradient(180deg, #fff2c7 0%, var(--gold-500) 45%, #7a4d14 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    text-shadow:
+      0 0 20px rgba(255,150,60,0.4),
+      0 0 40px rgba(255,110,40,0.25);
+  }
+  .title-banner .sub {
+    margin-top: 10px;
+    font-family: 'MedievalSharp', serif;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--ink-dim);
+  }
+  .title-flourish {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 10px;
+  }
+  .title-flourish .line {
+    width: 160px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--bronze-500), transparent);
+  }
+  .title-flourish svg { width: 22px; height: 22px; color: var(--gold-500); }
+
+  /* -------------------------------------------------------------
+     MAIN CONTAINER
+     ------------------------------------------------------------- */
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 32px 60px;
+  }
+
+  /* Runic ornamental panel */
+  .panel {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(36,22,12,0.92), rgba(18,10,6,0.95));
+    border: 1px solid rgba(197,139,60,0.35);
+    border-radius: 6px;
+    box-shadow:
+      inset 0 0 40px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,200,120,0.08),
+      0 20px 50px rgba(0,0,0,0.55);
+  }
+  .panel::before, .panel::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(197,139,60,0.25);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .panel::after {
+    inset: 14px;
+    border-style: dashed;
+    border-color: rgba(197,139,60,0.12);
+  }
+
+  /* Corner gems */
+  .gem {
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 35%, #fff0c0, #ff9a4a 35%, #8b2a0a 70%, #3b0d03 100%);
+    box-shadow:
+      0 0 12px #ff9a4a,
+      0 0 24px rgba(255,120,40,0.6),
+      inset 0 0 6px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,220,160,0.4);
+  }
+  .gem.tl { top: -9px; left: -9px; }
+  .gem.tr { top: -9px; right: -9px; }
+  .gem.bl { bottom: -9px; left: -9px; }
+  .gem.br { bottom: -9px; right: -9px; }
+
+  /* -------------------------------------------------------------
+     PROFILE DASHBOARD (top row)
+     ------------------------------------------------------------- */
+  .profile {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr;
+    gap: 28px;
+    align-items: center;
+    padding: 42px 48px;
+  }
+
+  /* Avatar: helmet in glowing circular frame */
+  .avatar-wrap {
+    position: relative;
+    width: 260px; height: 260px;
+    justify-self: center;
+  }
+  .avatar-glow {
+    position: absolute; inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,170,80,0.45), rgba(255,110,40,0.15) 50%, transparent 75%);
+    filter: blur(4px);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:0.75; transform:scale(1);} 50% { opacity:1; transform:scale(1.05);} }
+
+  .avatar-ring {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background:
+      conic-gradient(from 0deg,
+        #3a240f, #c89654 10%, #f5d57a 15%, #7a4d14 20%,
+        #3a240f 30%, #c89654 40%, #f5d57a 45%, #7a4d14 50%,
+        #3a240f 60%, #c89654 70%, #f5d57a 75%, #7a4d14 80%,
+        #3a240f 90%, #c89654 100%);
+    padding: 6px;
+    box-shadow:
+      0 0 30px rgba(255,150,60,0.45),
+      inset 0 0 20px rgba(0,0,0,0.7);
+  }
+  .avatar-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 35%, #3a2416, #120906 80%);
+    border: 3px solid var(--bronze-900);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.85);
+  }
+  .avatar-inner svg { width: 78%; height: 78%; filter: drop-shadow(0 0 10px rgba(255,150,60,0.35));}
+
+  /* Runic tick marks around avatar */
+  .avatar-runes {
+    position: absolute; inset: -4px;
+    pointer-events: none;
+  }
+
+  /* Center: name / role / XP */
+  .identity {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .identity .name {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 56px;
+    letter-spacing: 10px;
+    background: linear-gradient(180deg, #fff2c7 0%, var(--gold-500) 50%, #7a4d14 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(255,160,60,0.35);
+    margin: 0;
+  }
+  .identity .role {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 8px;
+    color: var(--gold-400);
+    text-shadow: 0 0 12px rgba(255,150,60,0.45);
+  }
+  .identity .role .sword { color: var(--gold-300); margin: 0 10px; }
+
+  .xp-block {
+    margin-top: 8px;
+  }
+  .xp-labels {
+    display: flex; justify-content: space-between;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--ink-dim);
+    margin-bottom: 6px;
+  }
+  .xp-labels .num {
+    font-size: 14px;
+    color: var(--gold-400);
+    letter-spacing: 2px;
+  }
+  .xp-bar {
+    position: relative;
+    height: 22px;
+    border-radius: 12px;
+    background:
+      linear-gradient(180deg, #0a0604, #1a1009);
+    border: 1px solid rgba(197,139,60,0.4);
+    box-shadow:
+      inset 0 2px 6px rgba(0,0,0,0.9),
+      0 0 18px rgba(0,0,0,0.6);
+    overflow: hidden;
+  }
+  .xp-fill {
+    width: 82.3%;
+    height: 100%;
+    background:
+      linear-gradient(180deg, #ffd07a 0%, #ff8f3a 40%, #c04a18 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,240,200,0.6),
+      inset 0 -2px 6px rgba(0,0,0,0.4),
+      0 0 20px rgba(255,140,50,0.7);
+    position: relative;
+  }
+  .xp-fill::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg,
+      rgba(255,255,255,0.1) 0 4px,
+      transparent 4px 10px);
+    mix-blend-mode: overlay;
+  }
+  .xp-bar .tick {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(255,220,160,0.25);
+  }
+
+  /* Level Circle */
+  .level-badge {
+    position: relative;
+    width: 200px; height: 200px;
+    justify-self: center;
+  }
+  .level-badge .glow {
+    position: absolute; inset: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,170,80,0.55), transparent 70%);
+    filter: blur(6px);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  .level-badge .ring {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background:
+      conic-gradient(from -90deg, #ff7b2e 0%, #ff7b2e 72%, rgba(255,122,46,0.15) 72%, rgba(255,122,46,0.15) 100%);
+    padding: 5px;
+    box-shadow: 0 0 22px rgba(255,140,50,0.5);
+  }
+  .level-badge .disk {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 35%, #2b1a0c, #0c0604 80%);
+    border: 2px solid var(--bronze-500);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.9);
+  }
+  .level-badge .label {
+    font-family: 'Cinzel', serif;
+    letter-spacing: 6px;
+    font-size: 14px;
+    color: var(--ink-dim);
+  }
+  .level-badge .num {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 78px;
+    line-height: 1;
+    background: linear-gradient(180deg, #fff2c7, var(--gold-500) 60%, #7a4d14);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 18px rgba(255,160,60,0.5);
+  }
+  .level-badge .sublabel {
+    font-family: 'MedievalSharp', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-500);
+    margin-top: 2px;
+  }
+
+  /* -------------------------------------------------------------
+     STATS GRID (1x4)
+     ------------------------------------------------------------- */
+  section.stats {
+    margin-top: 34px;
+    padding: 24px 28px;
+  }
+  .stats-title, .menu-title {
+    display: flex; align-items: center; justify-content: center;
+    gap: 18px;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 6px;
+    color: var(--gold-400);
+    text-shadow: 0 0 14px rgba(255,150,60,0.35);
+    margin: 8px 0 22px;
+  }
+  .stats-title .line, .menu-title .line {
+    flex: 1; height: 1px; max-width: 260px;
+    background: linear-gradient(90deg, transparent, var(--bronze-500), transparent);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .stat {
+    position: relative;
+    padding: 22px 18px;
+    border-radius: 6px;
+    background:
+      linear-gradient(180deg, rgba(40,25,14,0.9), rgba(18,10,6,0.95));
+    border: 1px solid rgba(197,139,60,0.35);
+    box-shadow:
+      inset 0 0 18px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,200,120,0.08);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, transparent, var(--gold-500), transparent);
+    box-shadow: 0 0 10px rgba(255,150,60,0.6);
+  }
+  .stat .icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 35%, #3a2416, #0c0604);
+    border: 2px solid var(--bronze-500);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow:
+      inset 0 0 14px rgba(0,0,0,0.8),
+      0 0 14px rgba(255,140,50,0.25);
+    flex-shrink: 0;
+  }
+  .stat .icon svg { width: 32px; height: 32px; color: var(--gold-400); filter: drop-shadow(0 0 4px rgba(255,150,60,0.6)); }
+  .stat .body { display: flex; flex-direction: column; }
+  .stat .label {
+    font-family: 'Cinzel', serif; font-weight: 700;
+    font-size: 12px; letter-spacing: 4px;
+    color: var(--ink-dim);
+  }
+  .stat .value {
+    font-family: 'Cinzel Decorative', serif; font-weight: 900;
+    font-size: 28px;
+    background: linear-gradient(180deg, #fff2c7, var(--gold-500) 60%, #7a4d14);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 12px rgba(255,150,60,0.35);
+    line-height: 1.1;
+  }
+  .stat .delta {
+    font-family: 'MedievalSharp', serif;
+    font-size: 11px; color: #ffb469; letter-spacing: 2px;
+  }
+
+  /* -------------------------------------------------------------
+     MENU CARDS (horizontal)
+     ------------------------------------------------------------- */
+  section.menu {
+    margin-top: 34px;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .menu-card {
+    position: relative;
+    padding: 22px 20px;
+    min-height: 140px;
+    border-radius: 6px;
+    background:
+      linear-gradient(180deg, rgba(48,30,16,0.92), rgba(18,10,6,0.95));
+    border: 1px solid rgba(197,139,60,0.45);
+    box-shadow:
+      inset 0 0 28px rgba(0,0,0,0.7),
+      inset 0 1px 0 rgba(255,200,120,0.1),
+      0 14px 30px rgba(0,0,0,0.55);
+    display: flex; flex-direction: column; justify-content: space-between;
+    text-decoration: none; color: inherit;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    cursor: pointer;
+  }
+  .menu-card::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 100% 0%, rgba(255,140,50,0.25), transparent 60%);
+    pointer-events: none;
+  }
+  .menu-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,180,80,0.8);
+    box-shadow:
+      inset 0 0 34px rgba(0,0,0,0.8),
+      0 0 32px rgba(255,140,50,0.45),
+      0 18px 40px rgba(0,0,0,0.7);
+  }
+  .menu-card .top {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .menu-card .emblem {
+    width: 62px; height: 62px;
+    border-radius: 10px;
+    background:
+      linear-gradient(180deg, #2b1a0c, #0c0604),
+      radial-gradient(circle, #3a2416, #0c0604);
+    border: 2px solid var(--bronze-500);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow:
+      inset 0 0 14px rgba(0,0,0,0.85),
+      0 0 18px rgba(255,140,50,0.3);
+    flex-shrink: 0;
+  }
+  .menu-card .emblem svg { width: 36px; height: 36px; color: var(--gold-400); filter: drop-shadow(0 0 6px rgba(255,150,60,0.7)); }
+  .menu-card .title {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 4px;
+    background: linear-gradient(180deg, #fff2c7, var(--gold-500) 60%, #7a4d14);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .menu-card .desc {
+    font-family: 'MedievalSharp', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--ink-dim);
+    margin-top: 10px;
+    line-height: 1.4;
+  }
+  .menu-card .cta {
+    margin-top: 14px;
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-300);
+    border: 1px solid rgba(197,139,60,0.6);
+    background: linear-gradient(180deg, rgba(255,170,80,0.1), rgba(0,0,0,0.4));
+    border-radius: 4px;
+    text-shadow: 0 0 6px rgba(255,150,60,0.5);
+  }
+  .menu-card .cta svg { width: 12px; height: 12px; }
+
+  /* -------------------------------------------------------------
+     FOOTER
+     ------------------------------------------------------------- */
+  footer {
+    position: relative;
+    z-index: 5;
+    margin-top: 60px;
+    padding: 36px 48px 28px;
+    background:
+      linear-gradient(180deg, rgba(16,10,6,0.4), rgba(8,4,2,0.95));
+    border-top: 3px solid transparent;
+    border-image: linear-gradient(90deg, transparent, var(--bronze-500), var(--gold-500), var(--bronze-500), transparent) 1;
+    text-align: center;
+  }
+  footer .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    max-width: 1100px;
+    margin: 0 auto 24px;
+    gap: 40px;
+    text-align: left;
+  }
+  footer h4 {
+    font-family: 'Cinzel Decorative', serif;
+    letter-spacing: 4px;
+    color: var(--gold-400);
+    font-size: 14px;
+    margin: 0 0 12px;
+  }
+  footer a {
+    display: block;
+    color: var(--ink-dim);
+    text-decoration: none;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 4px 0;
+    transition: color 0.2s;
+  }
+  footer a:hover { color: var(--gold-400); }
+  footer .signet {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    padding: 16px 0 0;
+    color: var(--ink-dim);
+    font-family: 'MedievalSharp', serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    border-top: 1px dashed rgba(197,139,60,0.25);
+  }
+  footer .signet svg { width: 20px; height: 20px; color: var(--gold-500); }
+
+  /* -------------------------------------------------------------
+     Shared rune border SVG hook
+     ------------------------------------------------------------- */
+  .rune-border {
+    position: absolute;
+    pointer-events: none;
+    color: var(--bronze-500);
+    opacity: 0.7;
+  }
+  .rune-border.top { top: -1px; left: 10%; right: 10%; height: 14px; }
+  .rune-border.bottom { bottom: -1px; left: 10%; right: 10%; height: 14px; transform: scaleY(-1); }
+
+  @media (max-width: 1100px) {
+    .profile { grid-template-columns: 1fr; gap: 20px; padding: 28px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    .identity .name { font-size: 42px; letter-spacing: 6px; }
+    .title-banner h1 { font-size: 34px; letter-spacing: 4px; }
+    .nav a { padding: 8px 10px; font-size: 12px; letter-spacing: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== BACKGROUNDS ==================== -->
+<div class="bg" aria-hidden="true"></div>
+<div class="bg-pillars" aria-hidden="true"></div>
+
+<!-- Armored soldier silhouettes -->
+<div class="soldiers" aria-hidden="true">
+  <div class="soldier-left">
+    <!-- Soldier with spear -->
+    <svg width="140" height="360" viewBox="0 0 140 360" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="armL" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#1a0f08"/>
+          <stop offset="1" stop-color="#050302"/>
+        </linearGradient>
+      </defs>
+      <!-- spear -->
+      <line x1="120" y1="0" x2="120" y2="360" stroke="#2a1a0c" stroke-width="4"/>
+      <polygon points="116,10 124,10 120,-10" fill="#3a2410"/>
+      <!-- helmet -->
+      <path d="M50 50 Q70 20 90 50 L92 90 Q70 100 48 90 Z" fill="url(#armL)"/>
+      <!-- plume -->
+      <path d="M70 20 Q62 5 68 -10 Q72 5 74 20 Z" fill="#5a1a10" opacity="0.8"/>
+      <!-- visor slit -->
+      <rect x="60" y="60" width="20" height="3" fill="#000"/>
+      <!-- body / breastplate -->
+      <path d="M35 95 L105 95 L110 170 L95 260 L100 350 L40 350 L45 260 L30 170 Z" fill="url(#armL)"/>
+      <!-- shield -->
+      <path d="M10 150 Q0 155 0 170 L0 240 Q0 260 30 270 L30 155 Z" fill="#120a06" stroke="#3a2410" stroke-width="2"/>
+    </svg>
+    <svg width="110" height="300" viewBox="0 0 110 300" xmlns="http://www.w3.org/2000/svg" style="opacity:0.6">
+      <path d="M40 40 Q55 10 75 40 L78 80 Q55 92 38 80 Z" fill="#0a0604"/>
+      <path d="M25 85 L90 85 L95 160 L85 290 L30 290 L20 160 Z" fill="#0a0604"/>
+      <line x1="95" y1="0" x2="95" y2="300" stroke="#2a1a0c" stroke-width="3"/>
+    </svg>
+  </div>
+  <div class="soldier-right">
+    <svg width="110" height="300" viewBox="0 0 110 300" xmlns="http://www.w3.org/2000/svg" style="opacity:0.6">
+      <path d="M35 40 Q50 10 70 40 L73 80 Q50 92 33 80 Z" fill="#0a0604"/>
+      <path d="M20 85 L85 85 L90 160 L80 290 L25 290 L15 160 Z" fill="#0a0604"/>
+      <line x1="15" y1="0" x2="15" y2="300" stroke="#2a1a0c" stroke-width="3"/>
+    </svg>
+    <svg width="140" height="360" viewBox="0 0 140 360" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="armR" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#1a0f08"/>
+          <stop offset="1" stop-color="#050302"/>
+        </linearGradient>
+      </defs>
+      <line x1="20" y1="0" x2="20" y2="360" stroke="#2a1a0c" stroke-width="4"/>
+      <polygon points="16,10 24,10 20,-10" fill="#3a2410"/>
+      <path d="M50 50 Q70 20 90 50 L92 90 Q70 100 48 90 Z" fill="url(#armR)"/>
+      <path d="M70 20 Q62 5 68 -10 Q72 5 74 20 Z" fill="#5a1a10" opacity="0.8"/>
+      <rect x="60" y="60" width="20" height="3" fill="#000"/>
+      <path d="M35 95 L105 95 L110 170 L95 260 L100 350 L40 350 L45 260 L30 170 Z" fill="url(#armR)"/>
+      <path d="M130 150 Q140 155 140 170 L140 240 Q140 260 110 270 L110 155 Z" fill="#120a06" stroke="#3a2410" stroke-width="2"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Chandeliers -->
+<svg style="position:fixed;top:10px;left:18%;transform:translateX(-50%);z-index:-1;opacity:0.85;pointer-events:none;filter:drop-shadow(0 0 18px rgba(255,150,60,0.6));" width="220" height="200" viewBox="0 0 220 200" aria-hidden="true">
+  <line x1="110" y1="0" x2="110" y2="30" stroke="#3a2410" stroke-width="3"/>
+  <circle cx="110" cy="50" r="18" fill="none" stroke="#6b4a22" stroke-width="3"/>
+  <circle cx="110" cy="90" r="60" fill="none" stroke="#6b4a22" stroke-width="3"/>
+  <circle cx="110" cy="90" r="85" fill="none" stroke="#6b4a22" stroke-width="2" opacity="0.7"/>
+  <!-- candles / flames -->
+  <g fill="#ffb469">
+    <circle cx="50" cy="90" r="4"/><circle cx="110" cy="30" r="4"/><circle cx="170" cy="90" r="4"/>
+    <circle cx="70" cy="150" r="4"/><circle cx="110" cy="165" r="4"/><circle cx="150" cy="150" r="4"/>
+    <circle cx="25" cy="95" r="4" opacity="0.7"/><circle cx="195" cy="95" r="4" opacity="0.7"/>
+  </g>
+  <g fill="#ff7b2e" opacity="0.9">
+    <ellipse cx="50" cy="83" rx="3" ry="6"/><ellipse cx="110" cy="23" rx="3" ry="6"/><ellipse cx="170" cy="83" rx="3" ry="6"/>
+    <ellipse cx="70" cy="143" rx="3" ry="6"/><ellipse cx="110" cy="158" rx="3" ry="6"/><ellipse cx="150" cy="143" rx="3" ry="6"/>
+  </g>
+</svg>
+<svg style="position:fixed;top:10px;left:82%;transform:translateX(-50%);z-index:-1;opacity:0.85;pointer-events:none;filter:drop-shadow(0 0 18px rgba(255,150,60,0.6));" width="220" height="200" viewBox="0 0 220 200" aria-hidden="true">
+  <line x1="110" y1="0" x2="110" y2="30" stroke="#3a2410" stroke-width="3"/>
+  <circle cx="110" cy="50" r="18" fill="none" stroke="#6b4a22" stroke-width="3"/>
+  <circle cx="110" cy="90" r="60" fill="none" stroke="#6b4a22" stroke-width="3"/>
+  <circle cx="110" cy="90" r="85" fill="none" stroke="#6b4a22" stroke-width="2" opacity="0.7"/>
+  <g fill="#ffb469">
+    <circle cx="50" cy="90" r="4"/><circle cx="110" cy="30" r="4"/><circle cx="170" cy="90" r="4"/>
+    <circle cx="70" cy="150" r="4"/><circle cx="110" cy="165" r="4"/><circle cx="150" cy="150" r="4"/>
+    <circle cx="25" cy="95" r="4" opacity="0.7"/><circle cx="195" cy="95" r="4" opacity="0.7"/>
+  </g>
+  <g fill="#ff7b2e" opacity="0.9">
+    <ellipse cx="50" cy="83" rx="3" ry="6"/><ellipse cx="110" cy="23" rx="3" ry="6"/><ellipse cx="170" cy="83" rx="3" ry="6"/>
+    <ellipse cx="70" cy="143" rx="3" ry="6"/><ellipse cx="110" cy="158" rx="3" ry="6"/><ellipse cx="150" cy="143" rx="3" ry="6"/>
+  </g>
+</svg>
+
+<!-- Embers -->
+<div class="embers" aria-hidden="true">
+  <span class="ember" style="left:8%;animation-delay:0s;"></span>
+  <span class="ember" style="left:15%;animation-delay:1s;"></span>
+  <span class="ember" style="left:24%;animation-delay:3s;"></span>
+  <span class="ember" style="left:38%;animation-delay:2s;"></span>
+  <span class="ember" style="left:52%;animation-delay:0.5s;"></span>
+  <span class="ember" style="left:64%;animation-delay:4s;"></span>
+  <span class="ember" style="left:76%;animation-delay:1.5s;"></span>
+  <span class="ember" style="left:88%;animation-delay:2.5s;"></span>
+  <span class="ember" style="left:94%;animation-delay:3.5s;"></span>
+</div>
+
+<!-- ==================== HEADER ==================== -->
+<header class="site-header">
+  <div class="brand">
+    <!-- Winged EMPIRE OF TITAN sigil -->
+    <svg class="brand-mark" viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gold1" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#ffe8a7"/>
+          <stop offset="0.5" stop-color="#e6b84a"/>
+          <stop offset="1" stop-color="#7a4d14"/>
+        </linearGradient>
+      </defs>
+      <!-- left wing -->
+      <path d="M100 70 C 70 40 30 40 10 60 C 35 55 55 60 70 75 C 50 70 30 80 20 95 C 45 85 70 90 88 88 Z" fill="url(#gold1)" stroke="#7a4d14" stroke-width="1"/>
+      <!-- right wing -->
+      <path d="M100 70 C 130 40 170 40 190 60 C 165 55 145 60 130 75 C 150 70 170 80 180 95 C 155 85 130 90 112 88 Z" fill="url(#gold1)" stroke="#7a4d14" stroke-width="1"/>
+      <!-- crown -->
+      <path d="M80 40 L88 22 L96 38 L100 18 L104 38 L112 22 L120 40 L118 55 L82 55 Z" fill="url(#gold1)" stroke="#7a4d14" stroke-width="1"/>
+      <circle cx="100" cy="40" r="2.5" fill="#ff7b2e"/>
+      <!-- shield/crest -->
+      <path d="M85 58 L115 58 L115 85 Q100 108 100 120 Q100 108 85 85 Z" fill="#1a0f08" stroke="url(#gold1)" stroke-width="2"/>
+      <!-- T monogram -->
+      <path d="M92 68 L108 68 L108 72 L102 72 L102 95 L98 95 L98 72 L92 72 Z" fill="url(#gold1)"/>
+    </svg>
+    <div class="brand-text">
+      <div class="name">EMPIRE OF TITAN</div>
+      <div class="tag">✦ REALM OF WARRIORS ✦</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Primary">
+    <a href="#home">HOME</a>
+    <span class="sep"></span>
+    <a href="#profile" class="active">PROFILE</a>
+    <span class="sep"></span>
+    <a href="#guild">GUILD</a>
+    <span class="sep"></span>
+    <a href="#forum">FORUM</a>
+  </nav>
+</header>
+
+<!-- ==================== TITLE ==================== -->
+<div class="title-banner">
+  <h1>EMPIRE OF TITAN: PROFILE</h1>
+  <div class="title-flourish">
+    <span class="line"></span>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 L14 9 L22 12 L14 15 L12 22 L10 15 L2 12 L10 9 Z"/></svg>
+    <span class="line"></span>
+  </div>
+  <div class="sub">CHRONICLE OF THE KNIGHT</div>
+</div>
+
+<main>
+
+  <!-- ==================== PROFILE PANEL ==================== -->
+  <section class="panel profile-panel">
+    <span class="gem tl"></span><span class="gem tr"></span>
+    <span class="gem bl"></span><span class="gem br"></span>
+
+    <div class="profile">
+      <!-- Avatar -->
+      <div class="avatar-wrap">
+        <div class="avatar-glow"></div>
+        <div class="avatar-ring">
+          <div class="avatar-inner">
+            <!-- Warrior helmet -->
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="steel" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#d7d0c4"/>
+                  <stop offset="0.5" stop-color="#8a8278"/>
+                  <stop offset="1" stop-color="#2a2420"/>
+                </linearGradient>
+                <linearGradient id="plume" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#b31e1e"/>
+                  <stop offset="1" stop-color="#3a0a0a"/>
+                </linearGradient>
+                <radialGradient id="glint" cx="30%" cy="30%">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0.5"/>
+                  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <!-- plume crest -->
+              <path d="M100 10 Q80 -5 70 30 Q95 20 100 45 Q105 20 130 30 Q120 -5 100 10 Z" fill="url(#plume)"/>
+              <path d="M100 12 Q92 20 95 40 Q100 30 105 40 Q108 20 100 12 Z" fill="#5a0f0f"/>
+              <!-- helmet crown -->
+              <path d="M50 70 Q60 30 100 30 Q140 30 150 70 L150 110 Q100 125 50 110 Z" fill="url(#steel)" stroke="#0a0604" stroke-width="2"/>
+              <!-- center ridge -->
+              <path d="M100 30 L100 110" stroke="#0a0604" stroke-width="2" opacity="0.5"/>
+              <!-- visor -->
+              <path d="M55 95 L145 95 L150 130 Q140 150 100 155 Q60 150 50 130 Z" fill="#1a1510" stroke="#0a0604" stroke-width="2"/>
+              <!-- visor slits -->
+              <rect x="68" y="112" width="20" height="4" rx="1" fill="#000"/>
+              <rect x="112" y="112" width="20" height="4" rx="1" fill="#000"/>
+              <!-- nose guard -->
+              <path d="M96 95 L104 95 L102 130 L98 130 Z" fill="#6a6258" stroke="#0a0604" stroke-width="1"/>
+              <!-- cheek guards -->
+              <path d="M50 110 L58 160 L80 160 L70 115 Z" fill="url(#steel)" stroke="#0a0604" stroke-width="1.5"/>
+              <path d="M150 110 L142 160 L120 160 L130 115 Z" fill="url(#steel)" stroke="#0a0604" stroke-width="1.5"/>
+              <!-- rivets -->
+              <g fill="#2a2218">
+                <circle cx="62" cy="78" r="2"/>
+                <circle cx="82" cy="60" r="2"/>
+                <circle cx="100" cy="52" r="2"/>
+                <circle cx="118" cy="60" r="2"/>
+                <circle cx="138" cy="78" r="2"/>
+                <circle cx="60" cy="100" r="2"/>
+                <circle cx="140" cy="100" r="2"/>
+              </g>
+              <!-- highlight -->
+              <path d="M60 60 Q75 42 100 42" fill="none" stroke="url(#glint)" stroke-width="6"/>
+              <!-- gorget -->
+              <path d="M55 155 L145 155 L135 190 L65 190 Z" fill="url(#steel)" stroke="#0a0604" stroke-width="2"/>
+              <circle cx="100" cy="175" r="6" fill="#b8892d" stroke="#0a0604" stroke-width="1"/>
+              <circle cx="100" cy="175" r="2" fill="#ff7b2e"/>
+            </svg>
+          </div>
+        </div>
+        <!-- Rune ticks -->
+        <svg class="avatar-runes" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#e6b84a" stroke-width="1.5" opacity="0.8">
+            <line x1="130" y1="2" x2="130" y2="14"/>
+            <line x1="130" y1="246" x2="130" y2="258"/>
+            <line x1="2" y1="130" x2="14" y2="130"/>
+            <line x1="246" y1="130" x2="258" y2="130"/>
+            <line x1="38" y1="38" x2="48" y2="48"/>
+            <line x1="212" y1="38" x2="222" y2="48"/>
+            <line x1="38" y1="222" x2="48" y2="212"/>
+            <line x1="212" y1="222" x2="222" y2="212"/>
+          </g>
+          <g fill="#e6b84a" opacity="0.85">
+            <circle cx="130" cy="4" r="3"/>
+            <circle cx="130" cy="256" r="3"/>
+            <circle cx="4" cy="130" r="3"/>
+            <circle cx="256" cy="130" r="3"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Identity -->
+      <div class="identity">
+        <h2 class="name">NOBITOD</h2>
+        <div class="role"><span class="sword">⚔︎</span>KSATRIA<span class="sword">⚔︎</span></div>
+
+        <div class="xp-block">
+          <div class="xp-labels">
+            <span>EXPERIENCE</span>
+            <span class="num">12,345 / 15,000 XP</span>
+          </div>
+          <div class="xp-bar">
+            <div class="xp-fill"></div>
+            <div class="tick" style="left:25%"></div>
+            <div class="tick" style="left:50%"></div>
+            <div class="tick" style="left:75%"></div>
+          </div>
+          <div class="xp-labels" style="margin-top:6px">
+            <span>2,655 XP to NEXT RANK</span>
+            <span>82% MASTERED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Badge -->
+      <div class="level-badge">
+        <div class="glow"></div>
+        <div class="ring">
+          <div class="disk">
+            <div class="label">LEVEL</div>
+            <div class="num">7</div>
+            <div class="sublabel">✦ KNIGHT ✦</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STATS ==================== -->
+  <section class="stats panel">
+    <span class="gem tl"></span><span class="gem tr"></span>
+    <span class="gem bl"></span><span class="gem br"></span>
+
+    <div class="stats-title">
+      <span class="line"></span>
+      <span>⚔ WARRIOR STATISTICS ⚔</span>
+      <span class="line"></span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3 L21 3 L21 10 L9 22 L2 22 L2 15 Z"/>
+            <line x1="9" y1="22" x2="14" y2="17"/>
+            <circle cx="17.5" cy="6.5" r="1"/>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="label">ATTACK</span>
+          <span class="value">8,421</span>
+          <span class="delta">+142 this week</span>
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 L20 5 L20 12 Q20 19 12 22 Q4 19 4 12 L4 5 Z"/>
+            <path d="M9 12 L11 14 L15 10"/>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="label">DEFENSE</span>
+          <span class="value">6,982</span>
+          <span class="delta">+88 this week</span>
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 C 8 7 6 11 12 21 C 18 11 16 7 12 3 Z"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="label">MANA</span>
+          <span class="value">4,350</span>
+          <span class="delta">+60 this week</span>
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3 H18 V8 A6 6 0 0 1 6 8 Z"/>
+            <path d="M9 14 H15 L14 21 H10 Z"/>
+            <path d="M3 3 H6 V6 A3 3 0 0 1 3 6 Z"/>
+            <path d="M18 3 H21 V6 A3 3 0 0 1 18 6 Z"/>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="label">HONOR</span>
+          <span class="value">9,714</span>
+          <span class="delta">+210 this week</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN MENU CARDS ==================== -->
+  <section class="menu">
+    <div class="menu-title">
+      <span class="line"></span>
+      <span>✦ HALL OF COMMAND ✦</span>
+      <span class="line"></span>
+    </div>
+
+    <div class="menu-grid">
+      <a class="menu-card" href="#map">
+        <div class="top">
+          <div class="emblem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6 L9 3 L15 6 L21 3 V18 L15 21 L9 18 L3 21 Z"/>
+              <line x1="9" y1="3" x2="9" y2="18"/>
+              <line x1="15" y1="6" x2="15" y2="21"/>
+              <circle cx="15" cy="10" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="title">EMPIRE<br/>MAP</div>
+        </div>
+        <div class="desc">March across kingdoms, claim lands, and forge alliances across the Empire.</div>
+        <span class="cta">ENTER <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"/></svg></span>
+      </a>
+
+      <a class="menu-card" href="#store">
+        <div class="top">
+          <div class="emblem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 8 L5 3 H19 L21 8 Z"/>
+              <path d="M4 8 V20 H20 V8"/>
+              <path d="M9 12 A3 3 0 0 0 15 12"/>
+            </svg>
+          </div>
+          <div class="title">ROYAL<br/>STORE</div>
+        </div>
+        <div class="desc">Trade in gold and gems for legendary arms, runes, and enchanted relics.</div>
+        <span class="cta">VISIT <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"/></svg></span>
+      </a>
+
+      <a class="menu-card" href="#rankings">
+        <div class="top">
+          <div class="emblem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21 H16 V12 H8 Z"/>
+              <path d="M6 9 V4 H18 V9 A6 6 0 0 1 6 9 Z"/>
+              <path d="M6 5 H3 V8 A3 3 0 0 0 6 9"/>
+              <path d="M18 5 H21 V8 A3 3 0 0 1 18 9"/>
+              <path d="M10 12 L12 9 L14 12"/>
+            </svg>
+          </div>
+          <div class="title">WAR<br/>RANKINGS</div>
+        </div>
+        <div class="desc">Climb the marble ladder. See where your legend stands among titans.</div>
+        <span class="cta">VIEW <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"/></svg></span>
+      </a>
+
+      <a class="menu-card" href="#missions">
+        <div class="top">
+          <div class="emblem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 3 H17 L21 7 V21 H6 Z"/>
+              <polyline points="14 3 14 8 19 8"/>
+              <line x1="9" y1="13" x2="17" y2="13"/>
+              <line x1="9" y1="17" x2="15" y2="17"/>
+            </svg>
+          </div>
+          <div class="title">KNIGHT<br/>MISSIONS</div>
+        </div>
+        <div class="desc">Accept the king's writs. Slay beasts, recover relics, earn glory and XP.</div>
+        <span class="cta">ACCEPT <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"/></svg></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h4>THE EMPIRE</h4>
+      <a href="#about">About the Realm</a>
+      <a href="#lore">Lore & Chronicles</a>
+      <a href="#careers">Join the Order</a>
+      <a href="#press">Heralds & Press</a>
+    </div>
+    <div>
+      <h4>GAMEPLAY</h4>
+      <a href="#classes">Warrior Classes</a>
+      <a href="#guilds">Guilds & Alliances</a>
+      <a href="#events">Seasonal Events</a>
+      <a href="#support">Scribes' Help Desk</a>
+    </div>
+    <div>
+      <h4>COMMUNITY</h4>
+      <a href="#forum">Royal Forum</a>
+      <a href="#discord">Herald's Hall (Discord)</a>
+      <a href="#twitter">Town Crier (Twitter/X)</a>
+      <a href="#youtube">Bard's Theatre (YouTube)</a>
+    </div>
+  </div>
+  <div class="signet">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 L14 9 L22 12 L14 15 L12 22 L10 15 L2 12 L10 9 Z"/></svg>
+    <span>© MMXXVI EMPIRE OF TITAN — ALL RIGHTS OF THE CROWN RESERVED</span>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 L14 9 L22 12 L14 15 L12 22 L10 15 L2 12 L10 9 Z"/></svg>
+  </div>
+</footer>
+
+</body>
+</html>
